@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Lint, Test, and Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Verify project
+        uses: ./.github/actions/setup-and-verify
+        with:
+          shopify-store-domain: ${{ secrets.SHOPIFY_STORE_DOMAIN || 'example.myshopify.com' }}
+          shopify-storefront-access-token: ${{ secrets.SHOPIFY_STOREFRONT_ACCESS_TOKEN || 'ci-placeholder-token' }}
+          shopify-api-version: ${{ vars.SHOPIFY_API_VERSION || '2026-10' }}

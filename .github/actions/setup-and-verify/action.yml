@@ -1,0 +1,43 @@
+name: Setup and Verify
+description: Install dependencies, lint, run tests, and build the Next.js app
+
+inputs:
+  shopify-store-domain:
+    required: false
+    default: example.myshopify.com
+  shopify-storefront-access-token:
+    required: false
+    default: ci-placeholder-token
+  shopify-api-version:
+    required: false
+    default: "2026-10"
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      with:
+        node-version: 22
+        cache: npm
+
+    - name: Install dependencies
+      shell: bash
+      run: npm ci
+
+    - name: Run ESLint
+      shell: bash
+      run: npm run lint
+
+    - name: Run test suite
+      shell: bash
+      run: npm test
+
+    - name: Build Next.js application
+      shell: bash
+      env:
+        SHOPIFY_STORE_DOMAIN: ${{ inputs.shopify-store-domain }}
+        SHOPIFY_STOREFRONT_ACCESS_TOKEN: ${{ inputs.shopify-storefront-access-token }}
+        SHOPIFY_API_VERSION: ${{ inputs.shopify-api-version }}
+        NEXT_PUBLIC_SITE_URL: https://storefront.example
+      run: npm run build

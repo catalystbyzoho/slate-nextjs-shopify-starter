@@ -1,0 +1,39 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Verify project
+        uses: ./.github/actions/setup-and-verify
+        with:
+          shopify-store-domain: ${{ secrets.SHOPIFY_STORE_DOMAIN || 'example.myshopify.com' }}
+          shopify-storefront-access-token: ${{ secrets.SHOPIFY_STOREFRONT_ACCESS_TOKEN || 'ci-placeholder-token' }}
+          shopify-api-version: ${{ vars.SHOPIFY_API_VERSION || '2026-10' }}
+
+  release:
+    name: Publish GitHub release
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          generate_release_notes: true
