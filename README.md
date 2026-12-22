@@ -69,3 +69,7 @@ The production build fetches Google Fonts and requires `NEXT_PUBLIC_SITE_URL`. L
 - In a Shopify development store, verify the effective Storefront API version, published catalog, variant selection, cart updates, and Shopify-hosted checkout. Check that cart API and action responses do not include the full Storefront cart ID.
 - Set the public HTTPS origin in Slate before building. Check the home and product canonical URLs, `/sitemap.xml`, and `/robots.txt` against that origin.
 - Keep the Storefront access token server-side and out of Git. See the [security policy](SECURITY.md).
+
+## License
+
+This template is licensed under the Apache License 2.0. See [LICENSE](LICENSE).
